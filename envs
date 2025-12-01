@@ -1,0 +1,38 @@
+#!/bin/bash
+# Script para instalar Rust y dependencias del proyecto Hansoku en macOS M1
+
+set -e  # Detener ejecución ante cualquier error
+
+# 1. Instalar Rust si no está instalado
+if ! command -v rustc &> /dev/null
+then
+    echo "Rust no encontrado. Instalando Rust..."
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+    source $HOME/.cargo/env
+else
+    echo "Rust ya está instalado."
+fi
+
+# 2. Activar entorno virtual
+if [ -d ".venv" ]; then
+    echo "Activando entorno virtual .venv..."
+    source .venv/bin/activate
+else
+    echo "Entorno virtual .venv no encontrado. Creando..."
+    python3 -m venv .venv
+    source .venv/bin/activate
+fi
+
+# 3. Actualizar pip
+pip install --upgrade pip
+
+# 4. Instalar dependencias desde requirements.txt
+if [ -f "requirements.txt" ]; then
+    echo "Instalando dependencias desde requirements.txt..."
+    pip install --only-binary :all: -r requirements.txt
+else
+    echo "Archivo requirements.txt no encontrado."
+fi
+
+echo "Instalación completada. Puedes iniciar el servicio con ./start_api.sh"
+
